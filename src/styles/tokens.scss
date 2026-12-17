@@ -25,6 +25,15 @@ $ink-muted: #4c5878; // texto secundario (7:1 sobre $surface)
 $ink-on-dark: #f2f6ff;
 $ink-on-dark-muted: #a9b6d8;
 
+// ── Variante 3: noche editorial (solo la landing; modal y demás páginas siguen claros) ──
+$night: #060a1c; // fondo de la landing
+$night-raised: #0c1332; // secciones intermedias
+$night-line: rgba(#c9d6ff, 0.14); // filetes de 1px sobre noche
+$ink-night: #eef3ff; // texto principal sobre noche (18:1)
+$ink-night-muted: #a7b3d6; // texto secundario sobre noche (9:1)
+$ink-night-dim: #6f7ba3; // letras/pasos aún no alcanzados (solo display grande)
+$ease-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
 // ── Estados ───────────────────────────────────────────────────────────────────
 $success: #0f8a4b;
 $error: #d1142a;

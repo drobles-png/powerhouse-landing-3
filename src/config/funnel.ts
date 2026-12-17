@@ -16,7 +16,7 @@ export const BRAND_NAME = CLIENT.name || '[Marca]'
 export const PERSON_NAME = CLIENT.person || '[Nombre de quien habla]'
 
 // Dominio público (canonical, og:url). Vacío = window.location.origin
-export const SITE_URL = 'https://powerhouse-biotech-lng.vercel.app'
+export const SITE_URL = 'https://powerhouse-landing-3.vercel.app'
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
 // vite.config.ts inyecta el snippet del pixel en index.html con este id (vacío = sin pixel).
@@ -37,9 +37,9 @@ export const GHL_BOOKING_FRAME_ID = 'iPxyK7qdDdc5ymP33DIR_1796071353482'
 // Portada del video en la landing (foto de quien habla). URL de Cloudinary (f_auto,q_auto,w_1200).
 // Si el CDN falla se usa VSL_POSTER_FALLBACK (archivo en public/). Ambos vacíos = recuadro oscuro.
 export const VSL_POSTER = ''
-export const VSL_POSTER_FALLBACK = '/vsl-poster.webp' // ej. '/vsl-poster.webp'
+export const VSL_POSTER_FALLBACK = '/vsl-poster.jpg' // ej. '/vsl-poster.webp'
 // Logo como URL absoluta (para el JSON-LD de la empresa). Vacío = el JSON-LD va sin logo.
-export const LOGO_URL = 'https://powerhouse-biotech-lng.vercel.app/logo.webp'
+export const LOGO_URL = 'https://powerhouse-landing-3.vercel.app/logo.webp'
 
 // ── Video ─────────────────────────────────────────────────────────────────────
 export const WISTIA_MEDIA_ID = 'd26edoewv7'
@@ -91,7 +91,7 @@ export const LEGAL = {
 export const STORAGE_PREFIX = 'phb'
 
 // Nombre del funnel para tags y notas de GHL ("funnel-micliente")
-export const FUNNEL_TAG = 'funnel-powerhouse'
+export const FUNNEL_TAG = 'funnel-powerhouse-v3' // variante 3: así se distingue en GHL de las otras landings
 
 export const IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
 

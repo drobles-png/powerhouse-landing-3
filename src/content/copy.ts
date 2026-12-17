@@ -21,7 +21,7 @@ export interface TeamMember {
 
 export const SEO = {
   landing: {
-    title: `${BRAND_NAME} | Primero entender. Después decidir.`,
+    title: `Células madre: primero entender, después decidir | ${BRAND_NAME}`,
     description:
       'Antes de invertir en células madre, exosomas u otra terapia regenerativa, entiende si tu organismo está listo para responder. Evaluación de Viabilidad Regenerativa.',
   },
@@ -38,53 +38,83 @@ export const SEO = {
   legal: { title: `Aviso legal | ${BRAND_NAME}`, description: `Aviso legal de ${BRAND_NAME}.` },
 }
 
-// ── Landing (/) ───────────────────────────────────────────────────────────────
-// Corta y enfocada en la oferta: hero con video → qué te llevas de la consulta → para quién es → cierre.
+// ── Landing (/) · Variante 3: gancho de células madre ─────────────────────────
+// Todo sale del VSL de Juan Román (transcripción de Wistia d26edoewv7). No agregar cifras ni promesas.
+// Estructura: hero → la semilla y el terreno → método DECIDE → no es para todos → quién soy → cierre.
 export const LANDING = {
   // Temporizador del encabezado (components/CountdownTimer.vue). short = versión de celular.
   timer: { label: 'Agenda de evaluaciones', short: 'Agenda', prefix: 'Cierra en' },
-  headline: '¿Llevas años probando tratamientos',
-  headlineAccent: 'y sigues igual?',
-  sub: 'Antes de invertir en una terapia regenerativa, entiende si tu cuerpo está listo para responder.',
+  headline: 'Antes de invertir en células madre,',
+  headlineAccent: 'averigua si tu cuerpo está listo para responder.',
+  sub: 'Una persona puede recibir el mejor tratamiento del mundo y seguir igual. No porque el tratamiento sea malo, sino porque su organismo no estaba listo para aprovecharlo.',
   videoCaption: 'Fundador de Power House Biotech',
-  videoQuote: 'El problema casi nunca empieza en el tratamiento. Empieza antes.',
+  videoLength: 'Video · 9:44',
   cta: 'Ver el video completo',
   ctaNote: 'Sin costo · Solo te pedimos tus datos para mostrártelo',
 
-  // La oferta: la Consulta Informativa (VSL: "En esa consulta vas a entender…")
-  offer: {
-    title: 'En una videollamada vas a saber:',
-    items: [
-      'Qué podría estar frenando tu recuperación.',
-      'Si vale la pena un tratamiento regenerativo en tu caso.',
-      'Qué tendrías que hacer primero.',
-    ],
-    how: ['Respondes unas preguntas', 'Eliges día y hora', 'Tienes a la mano tus estudios'],
+  // La semilla y el terreno (metáfora y caso del VSL)
+  terrain: {
+    title: 'La mejor semilla no crece en una tierra que no está preparada.',
+    seed: { name: 'La semilla', text: 'Células madre, exosomas u otra terapia regenerativa.' },
+    soil: { name: 'El terreno', text: 'Tu organismo: tu historia, tus estudios, tus hábitos.' },
+    before: ['Inflamación', 'Desequilibrio metabólico'],
+    after: 'Terreno preparado',
+    case: 'Una paciente de 42 años llevaba 7 años probando terapias, varias de ellas regenerativas, sin resultado. Cuando el equipo médico revisó su caso completo, encontró un nivel de inflamación y un desequilibrio metabólico que hacían muy difícil que cualquier terapia funcionara en ese momento.',
+    turn: 'La recomendación no fue venderle otro tratamiento. Fue lo contrario: primero, preparar el terreno.',
   },
 
-  // Quién soy: frases del VSL + juanromangarza.com (propósito, legado, cifras)
+  // Método DECIDE (6 pasos, van en orden)
+  decide: {
+    title: 'El método DECIDE', // nombre accesible del titular (se ve como la palabra D-E-C-I-D-E)
+    intro: 'Son 6 pasos y van en orden: primero entendemos, luego medimos, después preparamos, y solo entonces se habla de tratamientos.',
+    steps: [
+      { name: 'Detectar', text: 'Revisamos tu historia completa: el diagnóstico, cuánto tiempo lleva la condición, qué medicamentos tomas, qué tratamientos ya probaste y cómo afecta tu día a día.' },
+      { name: 'Evaluar', text: 'El equipo médico analiza tus estudios de laboratorio y tus biomarcadores, las señales que muestran cómo funciona tu organismo por dentro. No uno por uno: juntos, porque juntos cuentan una historia.' },
+      { name: 'Clarificar', text: 'Te explicamos con palabras simples qué dicen esos resultados y qué tan serio es lo que muestran. Sin tecnicismos y sin asustarte.' },
+      { name: 'Identificar', text: 'Buscamos por qué tu organismo no está respondiendo, aunque sigas las indicaciones de tu médico.' },
+      { name: 'Diseñar', text: 'Con todo eso se arma una ruta. A veces es un tratamiento regenerativo; a veces, primero un plan de preparación de unos 90 días; y a veces, la ruta es no tratar.' },
+      { name: 'Encaminar', text: 'Te acompañamos en el siguiente paso, coordinado con tu médico tratante, para que la decisión no quede en el aire.' },
+    ],
+  },
+
+  // No es para todos (VSL: "Solo alrededor del 20 por ciento… pasa a la evaluación")
+  fit: {
+    title: 'No aceptamos todos los casos.',
+    stat: 'Solo alrededor del 20 % de los perfiles que nos escriben pasa a la evaluación.',
+    yesTitle: 'Es para ti si',
+    yes: [
+      'Tienes más de 40 años y llevas tiempo con una condición que no termina de resolverse.',
+      'Ya probaste otras opciones y estás pensando en células madre, exosomas u otra terapia regenerativa.',
+      'Quieres saber si tiene sentido en tu caso antes de invertir.',
+      'Acompañas a tu papá, a tu mamá o a tu pareja y quieres ayudarle a tomar una buena decisión.',
+    ],
+    noTitle: 'No es para ti si',
+    no: [
+      'Buscas una solución mágica o rápida.',
+      'Quieres dejar de lado a tu médico: esta evaluación no reemplaza la consulta médica, la complementa.',
+      'Hoy no estás en posición de invertir en tu salud.',
+    ],
+  },
+
+  // Quién soy
   about: {
-    eyebrow: 'Quién soy',
     name: PERSON_NAME,
-    role: `Estratega · Investigador · Fundador de ${BRAND_NAME}`,
-    photo: '/juan-roman.webp',
+    role: `Fundador de ${BRAND_NAME}`,
+    photo: '/juan-masterclass.webp',
+    photoAlt: 'Juan Román Garza dando una masterclass sobre medicina regenerativa',
     paragraphs: [
       'No soy médico. Soy investigador y emprendedor en el sector salud, y llevo años trabajando junto a equipos médicos en medicina regenerativa.',
-      'Durante años me hice una pregunta: ¿por qué algunas personas recuperan su salud y otras siguen deteriorándose? Buscar esa respuesta me llevó a estudiar la biología del envejecimiento, los biomarcadores y la medicina regenerativa.',
-      'Mi padre, el doctor Juan Antonio Garza Quintanilla, dedicó su vida a la medicina regenerativa. De él aprendí que la medicina no empieza con tratamientos: empieza escuchando.',
-      'Hoy impulso Eternal Medical Center, Power House Biotech y programas de educación e investigación en longevidad.',
+      'Mi padre dedicó su vida a la medicina regenerativa. Crecí viendo lo que pasa cuando se decide bien, y también lo que pasa cuando se decide a ciegas.',
+      'Yo no voy a diagnosticarte ni a tratarte: eso lo hace el equipo médico. Mi trabajo es que llegues a cada decisión entendiendo lo que estás decidiendo.',
     ],
-    // Cifras de juanromangarza.com
-    stats: [
-      { value: '15+', label: 'años de experiencia' },
-      { value: '15K+', label: 'pacientes acompañados' },
-      { value: '100K+', label: 'estudios clínicos analizados' },
-    ],
-    quote: 'No vendemos tratamientos. Lo que ofrecemos es criterio.',
+    forbes: 'Forbes me incluyó entre los emprendedores a seguir.',
+    ethics: 'Si no vemos una posibilidad real de mejoría, vamos a ser los primeros en decírtelo.',
+    quote: 'Preferimos tu confianza antes que tu dinero.',
   },
 
   closing: {
     title: 'Primero entender. Después decidir.',
+    text: 'No estás contratando un tratamiento: estás contratando la claridad para saber si un tratamiento vale la pena antes de pagarlo.',
     sign: `${PERSON_NAME} · Fundador de Power House Biotech`,
     cta: 'Ver el video completo',
   },

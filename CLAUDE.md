@@ -1,4 +1,8 @@
-# Power House Biotech · Funnel VSL
+# Power House Biotech · Funnel VSL · **Variante 3 (células madre)**
+
+Variante para A/B contra Landing 1 (`powerhouse-landing`) y Landing 2. Mismo funnel, pixel, webhooks y
+calendario; cambia solo la landing (`/`). **`FUNNEL_TAG = funnel-powerhouse-v3`**: así se distingue en GHL.
+Dominio previsto: `powerhouse-landing-3.vercel.app` (`SITE_URL`). Pruebas locales en el puerto **5177**.
 
 Cliente: Power House Biotech (PHB). Quien habla: Juan Román Garza (fundador). Estrategia (ficha Bakano):
 ticket alto (~5,000 USD), objetivo **citas agendadas**.
@@ -6,16 +10,22 @@ ticket alto (~5,000 USD), objetivo **citas agendadas**.
 Flujo: `/` → registro → `/ver-video` → cualificación → `/agendar` (calendario GHL) → `/cita-confirmada`.
 Sin pago. Oferta: Consulta Informativa de Evaluación de Viabilidad Regenerativa (videollamada).
 
-## Diseño
-Corta y con poco texto (pedido de David): hero con video → qué te llevas de la consulta (3 puntos +
-cómo se agenda) → quién soy (foto de Juan + frases del VSL) → cierre "Primero entender. Después decidir.".
-Recurso propio: el degradado del logo PHB (navy → aqua) como trazo bajo el hero y en los números.
-Títulos Helvetica, textos Poppins (ficha). Colores en `src/styles/tokens.scss`.
-`.reveal` solo en elementos sin `:class` dinámico (Vue borra `is-in` al reescribir la clase).
+## Diseño (variante 3)
+Gancho: "Antes de invertir en células madre, averigua si tu cuerpo está listo para responder." (pedido del
+cliente: una variante que hable directo de células madre). Todo el texto sale del VSL (Wistia d26edoewv7).
+Mundo: noche editorial (`$night` #060a1c), titulares Helvetica grandes, Poppins en el texto, una sola sección
+clara (`FitSection`). Recurso propio: el degradado del logo como trazo de biomarcador (hero, DECIDE, cierre).
+Secciones: hero (foto real de Juan en laboratorio, `public/vsl-poster.jpg`) → `TerrainSection` (la semilla y
+el terreno, SVG que cambia con el scroll) → `DecideSection` (método DECIDE fijado con GSAP ScrollTrigger en
+escritorio ≥960px; lista en celular o con movimiento reducido) → `FitSection` (~20 % pasa, es/no es) → quién soy
+(`public/juan-padre.jpg`, Forbes, ética, cita) → cierre.
+GSAP en `src/utils/gsap.ts` (registro único); cada componente usa `gsap.context` + `matchMedia` y revierte al
+desmontar. Los tokens oscuros son nuevos en `tokens.scss`; los claros siguen para el modal y las demás páginas.
+Las fotos son JPG (no hubo conversor a webp en Windows); pasarlas a webp/Cloudinary cuando se pueda.
 
 ## Envíos
 Cada lead va por `/api/lead` (plantilla c8b7935): GHL primero con reintentos y Meta (CAPI) solo si GHL respondió OK, mismo `event_id` que el Pixel. ViewContent sigue por `/api/capi`. `pixelUserData` (coincidencias avanzadas) se llama antes del envío del registro.
-Pruebas locales en el puerto 5175 (el 5174 lo usa otra landing).
+Pruebas locales de esta variante en el puerto 5177.
 
 ## GHL (subcuenta P62nq2IVqxaQbOrD3P1R)
 Snapshot de Bakano: workflows `OBTENER CONTACTO | funnel Bakano` y `OBTENER CUALIFICACIÓN | funnel Bakano` (el nombre se deja así a propósito), pipeline `Funnel VSL`, campo FB clid. Fuente `Funnel VSL Power House`.

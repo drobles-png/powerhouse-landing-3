@@ -1,27 +1,26 @@
 <script setup lang="ts">
-// Landing (/). Todo el texto sale de LANDING en src/content/copy.ts.
+// Landing (/) · Variante 3: gancho de células madre, noche editorial.
+// Todo el texto sale de LANDING en src/content/copy.ts (solo VSL).
 // Cada botón que abre el registro lleva data-cta="registro" (lo usa el e2e).
-// Estructura corta: hero con video → qué te llevas de la consulta → para quién es → cierre.
-// Recurso visual propio: el degradado del logo PHB (navy → aqua) como "línea de lectura" de biomarcadores.
+// Estructura: hero → la semilla y el terreno → método DECIDE → no es para todos → quién soy → cierre.
+// Recurso propio: el degradado del logo PHB como luz y como "trazo de biomarcador" (hero, DECIDE, cierre).
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrandLogo from '@/components/BrandLogo.vue'
 import CountdownTimer from '@/components/CountdownTimer.vue'
+import DecideSection from '@/components/DecideSection.vue'
+import FitSection from '@/components/FitSection.vue'
 import RegistrationModal from '@/components/RegistrationModal.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
-import TestimonialsSection from '@/components/TestimonialsSection.vue'
-import {
-  IS_LOCAL,
-  PERSON_NAME,
-  STORAGE_PREFIX,
-  VSL_POSTER,
-  VSL_POSTER_FALLBACK,
-} from '@/config/funnel'
+import TerrainSection from '@/components/TerrainSection.vue'
+import { IS_LOCAL, PERSON_NAME, STORAGE_PREFIX, VSL_POSTER, VSL_POSTER_FALLBACK } from '@/config/funnel'
 import { LANDING } from '@/content/copy'
 import { captureFbParams } from '@/utils/fbclid'
+import { EASE_OUT, gsap, MOTION_OK } from '@/utils/gsap'
 
 const route = useRoute()
 const router = useRouter()
+const root = ref<HTMLElement>()
 const modalOpen = ref(false)
 const showSticky = ref(false)
 
@@ -43,10 +42,8 @@ function openModal() {
   modalOpen.value = true
 }
 
-// ── Aparición al hacer scroll (una vez por elemento) ───────────────────────────
-// Solo en elementos sin :class dinámico: Vue reescribe `class` al cambiar un binding y borraría `is-in`.
-let io: IntersectionObserver | undefined
 const onScroll = () => (showSticky.value = window.scrollY > 700)
+let ctx: gsap.Context | undefined
 
 onMounted(() => {
   captureFbParams()
@@ -54,32 +51,41 @@ onMounted(() => {
   // /?editar=1 (desde "Corregir mis datos") reabre el registro con lo guardado
   if (route.query.editar) modalOpen.value = true
 
-  const reveals = document.querySelectorAll<HTMLElement>('.reveal')
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    reveals.forEach((el) => el.classList.add('is-in'))
-    return
-  }
-  io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue
-        e.target.classList.add('is-in')
-        io?.unobserve(e.target)
-      }
-    },
-    { rootMargin: '0px 0px -10% 0px' },
-  )
-  reveals.forEach((el) => io!.observe(el))
+  // Entrada del hero (una vez) + trazos que se dibujan al aparecer
+  ctx = gsap.context(() => {
+    gsap.matchMedia().add(MOTION_OK, () => {
+      gsap
+        .timeline({ defaults: { ease: EASE_OUT } })
+        .from('.hero__line', { y: 36, opacity: 0, duration: 1.1, stagger: 0.12 })
+        .from('.hero__sub', { y: 20, opacity: 0, duration: 0.9 }, 0.3)
+        .from('.hero__cta', { y: 16, opacity: 0, duration: 0.9 }, 0.42)
+        .from('.vsl', { clipPath: 'inset(100% 0% 0% 0% round 28px)', duration: 1.3 }, 0.15)
+        .from('.vsl__poster', { scale: 1.12, duration: 1.8 }, 0.15)
+        .from('.vsl__chip, .vsl__play, .vsl__caption', { opacity: 0, y: 10, duration: 0.7, stagger: 0.08 }, 0.8)
+        .fromTo('.hero .trace path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, ease: 'power2.out' }, 0.2)
+
+      gsap.fromTo(
+        '.closing .trace path',
+        { strokeDashoffset: 1 },
+        {
+          strokeDashoffset: 0,
+          duration: 2.2,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: '.closing', start: 'top 70%', once: true },
+        },
+      )
+    })
+  }, root.value)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
-  io?.disconnect()
+  ctx?.revert()
 })
 </script>
 
 <template>
-  <div class="landing">
+  <div ref="root" class="landing">
     <header class="topbar">
       <div class="wrap topbar__inner">
         <BrandLogo />
@@ -89,23 +95,19 @@ onBeforeUnmount(() => {
 
     <!-- 1 · HERO -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__bg" aria-hidden="true">
-        <span class="cell cell--a"></span>
-        <span class="cell cell--b"></span>
-        <span class="cell cell--c"></span>
-      </div>
+      <div class="hero__light" aria-hidden="true"></div>
 
       <div class="wrap hero__inner">
         <div class="hero__copy">
-          <h1 id="hero-title" class="hero__title enter" style="--d: 0ms">
-            {{ LANDING.headline }}
-            <span class="accent">{{ LANDING.headlineAccent }}</span>
+          <h1 id="hero-title" class="hero__title">
+            <span class="hero__line">{{ LANDING.headline }}</span>
+            <span class="hero__line hero__accent">{{ LANDING.headlineAccent }}</span>
           </h1>
-          <p class="hero__sub enter" style="--d: 120ms">{{ LANDING.sub }}</p>
-
-          <div class="hero__cta enter" style="--d: 240ms">
-            <button type="button" class="btn btn--lg" data-cta="registro" @click="openModal">
-              <i class="fa-solid fa-play" aria-hidden="true"></i> {{ LANDING.cta }}
+          <p class="hero__sub">{{ LANDING.sub }}</p>
+          <div class="hero__cta">
+            <button type="button" class="btn-night" data-cta="registro" @click="openModal">
+              <span class="btn-night__disc" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+              {{ LANDING.cta }}
             </button>
             <p class="hero__note">
               <i class="fa-solid fa-lock" aria-hidden="true"></i> {{ LANDING.ctaNote }}
@@ -115,11 +117,9 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="vsl enter"
-          :class="{ 'vsl--photo': poster }"
-          style="--d: 180ms"
+          class="vsl"
           data-cta="registro"
-          aria-label="Ver el video completo"
+          :aria-label="`${LANDING.cta}: ${PERSON_NAME}`"
           @click="openModal"
         >
           <img
@@ -127,23 +127,24 @@ onBeforeUnmount(() => {
             class="vsl__poster"
             :src="poster"
             alt=""
+            width="960"
+            height="1200"
             fetchpriority="high"
             decoding="async"
             @error="onPosterError"
           />
-          <span class="vsl__quote" aria-hidden="true">“{{ LANDING.videoQuote }}”</span>
+          <span class="vsl__chip" aria-hidden="true"><i class="fa-solid fa-circle-play"></i> {{ LANDING.videoLength }}</span>
           <span class="vsl__play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
-          <span class="vsl__caption">
+          <span class="vsl__caption" aria-hidden="true">
             <strong>{{ PERSON_NAME }}</strong>
             <span>{{ LANDING.videoCaption }}</span>
           </span>
         </button>
       </div>
 
-      <!-- Línea de lectura: el degradado del logo dibujándose como un trazo de biomarcador -->
       <svg class="trace" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <linearGradient id="phb-grad" x1="0" x2="1">
+          <linearGradient id="t3-trace" x1="0" x2="1">
             <stop offset="0" stop-color="#1e1b45" />
             <stop offset=".38" stop-color="#4a6fa5" />
             <stop offset=".68" stop-color="#6bb8f5" />
@@ -152,64 +153,65 @@ onBeforeUnmount(() => {
         </defs>
         <path
           pathLength="1"
-          d="M0 78 C 140 78 180 78 240 70 S 330 24 380 60 S 470 96 540 74 S 640 40 720 64 S 820 104 900 70 S 1010 30 1080 58 S 1200 86 1290 62 S 1400 50 1440 54"
+          d="M0 82 C 160 82 210 82 270 76 S 350 30 400 66 S 480 98 548 78 S 640 44 712 66 S 806 106 884 72 S 990 32 1062 60 S 1190 90 1280 64 S 1400 54 1440 56"
         />
       </svg>
     </section>
 
-    <!-- 2 · LA OFERTA: qué te llevas de la consulta -->
-    <section class="offer" aria-labelledby="offer-title">
-      <div class="wrap">
-        <h2 id="offer-title" class="offer__title reveal">{{ LANDING.offer.title }}</h2>
-        <ol class="offer__list" role="list">
-          <li v-for="(item, i) in LANDING.offer.items" :key="item" class="reveal" :style="{ transitionDelay: `${i * 120}ms` }">
-            <span class="offer__num" aria-hidden="true">{{ i + 1 }}</span>
-            <span>{{ item }}</span>
-          </li>
-        </ol>
-        <p class="offer__how reveal">{{ LANDING.offer.how.join(' → ') }}</p>
-      </div>
-    </section>
+    <!-- 2 · LA SEMILLA Y EL TERRENO -->
+    <TerrainSection />
 
-    <!-- 3 · QUIÉN SOY -->
+    <!-- 3 · MÉTODO DECIDE -->
+    <DecideSection />
+
+    <!-- 4 · NO ES PARA TODOS -->
+    <FitSection />
+
+    <!-- 5 · QUIÉN SOY -->
     <section class="about" aria-labelledby="about-title">
       <div class="wrap about__inner">
-        <img
-          class="about__photo reveal"
-          :src="LANDING.about.photo"
-          :alt="LANDING.about.name"
-          width="880"
-          height="1100"
-          loading="lazy"
-          decoding="async"
-        />
+        <figure class="about__figure">
+          <img
+            class="about__photo"
+            :src="LANDING.about.photo"
+            :alt="LANDING.about.photoAlt"
+            width="900"
+            height="1125"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+
         <div class="about__text">
-          <p class="about__eyebrow reveal">{{ LANDING.about.eyebrow }}</p>
-          <h2 id="about-title" class="about__name reveal">{{ LANDING.about.name }}</h2>
-          <p class="about__role reveal">{{ LANDING.about.role }}</p>
-          <p v-for="p in LANDING.about.paragraphs" :key="p" class="about__p reveal">{{ p }}</p>
-          <dl class="about__stats reveal">
-            <div v-for="s in LANDING.about.stats" :key="s.label">
-              <dt>{{ s.label }}</dt>
-              <dd>{{ s.value }}</dd>
-            </div>
-          </dl>
-          <blockquote class="about__quote reveal">{{ LANDING.about.quote }}</blockquote>
+          <h2 id="about-title" class="about__name">{{ LANDING.about.name }}</h2>
+          <p class="about__role">{{ LANDING.about.role }}</p>
+          <p v-for="p in LANDING.about.paragraphs" :key="p" class="about__p">{{ p }}</p>
+          <p class="about__forbes">
+            <i class="fa-solid fa-award" aria-hidden="true"></i>
+            <span>{{ LANDING.about.forbes }}</span>
+          </p>
+          <p class="about__ethics">{{ LANDING.about.ethics }}</p>
+          <blockquote class="about__quote">{{ LANDING.about.quote }}</blockquote>
         </div>
       </div>
     </section>
 
-    <TestimonialsSection />
-
-    <!-- 4 · CIERRE -->
+    <!-- 6 · CIERRE -->
     <section class="closing" aria-labelledby="closing-title">
-      <div class="closing__glow" aria-hidden="true"></div>
+      <svg class="trace" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          pathLength="1"
+          d="M0 60 C 120 60 180 60 240 54 S 330 14 380 50 S 470 90 540 66 S 640 30 720 56 S 820 96 900 62 S 1010 22 1080 50 S 1200 80 1290 56 S 1400 46 1440 48"
+        />
+      </svg>
       <div class="wrap closing__inner">
-        <h2 id="closing-title" class="closing__title reveal">{{ LANDING.closing.title }}</h2>
-        <p class="closing__sign reveal">{{ LANDING.closing.sign }}</p>
-        <button type="button" class="btn btn--lg btn--light reveal" data-cta="registro" @click="openModal">
-          <i class="fa-solid fa-play" aria-hidden="true"></i> {{ LANDING.closing.cta }}
+        <h2 id="closing-title" class="closing__title">{{ LANDING.closing.title }}</h2>
+        <p class="closing__text">{{ LANDING.closing.text }}</p>
+        <button type="button" class="btn-night btn-night--lg" data-cta="registro" @click="openModal">
+          <span class="btn-night__disc" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+          {{ LANDING.closing.cta }}
         </button>
+        <p class="closing__sign">{{ LANDING.closing.sign }}</p>
       </div>
     </section>
 
@@ -222,7 +224,7 @@ onBeforeUnmount(() => {
           <strong>{{ LANDING.sticky.title }}</strong>
           <span>{{ LANDING.sticky.sub }}</span>
         </div>
-        <button type="button" class="btn" data-cta="registro" @click="openModal">
+        <button type="button" class="btn-night btn-night--sm" data-cta="registro" @click="openModal">
           {{ LANDING.sticky.cta }} <i class="fa-solid fa-play" aria-hidden="true"></i>
         </button>
       </div>
@@ -233,31 +235,31 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped lang="scss">
-$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+.landing {
+  background: $night;
+  color: $ink-night;
 
-// ── Entrada del hero (una vez, al cargar) ─────────────────────────────────────
-.enter {
-  animation: enter 0.8s $ease-out both;
-  animation-delay: var(--d, 0ms);
-}
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+  ::selection {
+    background: rgba($brand-aqua, 0.35);
+    color: #fff;
   }
-}
 
-// ── Aparición al hacer scroll ─────────────────────────────────────────────────
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.7s $ease-out,
-    transform 0.7s $ease-out;
+  // Pie de página sobre noche
+  :deep(.site-footer) {
+    border-top-color: $night-line;
+    color: $ink-night-muted;
 
-  &.is-in {
-    opacity: 1;
-    transform: none;
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      color: $ink-night-muted;
+
+      &:hover {
+        color: $ink-night;
+      }
+    }
   }
 }
 
@@ -266,10 +268,10 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid rgba($line, 0.7);
-  background: rgba($surface, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid $night-line;
+  background: rgba($night, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 
   &__inner {
     display: flex;
@@ -279,34 +281,129 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     min-height: 68px;
   }
 
+  // logo en blanco sobre noche (el PNG tiene fondo transparente)
   :deep(.logo img) {
-    height: 42px;
+    height: 40px;
+    filter: brightness(0) invert(1);
+  }
+
+  :deep(.countdown__label) {
+    color: $ink-night-muted;
+
+    small {
+      color: $brand-aqua;
+    }
+  }
+  :deep(.countdown__time) {
+    border-bottom-color: rgba($brand-aqua, 0.7);
+  }
+  :deep(.countdown__unit) {
+    b {
+      color: $ink-night;
+    }
+    i {
+      color: $ink-night-muted;
+    }
+  }
+}
+
+// ── Botón sobre noche (píldora clara con disco de play) ──────────────────────
+.btn-night {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 26px 8px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: $ink-night;
+  color: $brand-navy;
+  font: 600 1.02rem/1.2 $font-sans;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 14px 30px -12px rgba(#000, 0.6);
+  transition:
+    background-color 0.2s ease,
+    transform 0.16s $ease-strong;
+
+  &__disc {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $primary;
+    color: #fff;
+    font-size: 0.85rem;
+    padding-left: 2px;
+    transition: transform 0.25s $ease-strong;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: #fff;
+    }
+    &:hover &__disc {
+      transform: translateX(2px) scale(1.04);
+    }
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline: 2px solid $brand-aqua;
+    outline-offset: 3px;
+  }
+
+  &--lg {
+    min-height: 64px;
+    padding-right: 32px;
+    font-size: 1.08rem;
+
+    .btn-night__disc {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  &--sm {
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
   }
 }
 
 // ── 1 · Hero ──────────────────────────────────────────────────────────────────
 .hero {
   position: relative;
-  padding: 40px 0 120px;
+  padding: 48px 0 128px;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba($brand-sky, 0.22), transparent 60%),
-    linear-gradient(180deg, #eaf2fd 0%, $surface 100%);
 
   @media (min-width: 960px) {
-    padding: 72px 0 150px;
+    padding: 80px 0 168px;
   }
 
-  &__bg {
+  // el degradado del logo convertido en luz detrás del video
+  &__light {
     position: absolute;
     inset: 0;
+    background:
+      linear-gradient(180deg, rgba($brand-steel, 0.14) 0%, transparent 55%);
     pointer-events: none;
   }
 
   &__inner {
     position: relative;
     display: grid;
-    gap: 28px;
+    gap: 32px;
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 72px;
+      align-items: center;
+    }
 
     // celular: titular → texto → video → botón
     @media (max-width: 959px) {
@@ -319,7 +416,7 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       }
       .hero__sub {
         order: 2;
-        margin-bottom: 28px;
+        margin-bottom: 32px;
       }
       .vsl {
         order: 3;
@@ -327,452 +424,318 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       .hero__cta {
         order: 4;
         align-items: stretch;
+        margin-top: 24px;
         text-align: center;
       }
-    }
-
-    @media (min-width: 960px) {
-      grid-template-columns: 1.05fr 1fr;
-      align-items: center;
-      gap: 56px;
     }
   }
 
   &__title {
-    font-size: clamp(2.1rem, 6.4vw, 3.6rem);
-    letter-spacing: -0.035em;
-    color: $ink;
+    display: flex;
+    flex-direction: column;
+    gap: 0.08em;
+    font-size: clamp(2.3rem, 5.1vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
 
-    .accent {
-      color: $primary;
-    }
+  &__line {
+    display: block;
+  }
+
+  &__accent {
+    color: $brand-sky;
   }
 
   &__sub {
-    max-width: 540px;
-    margin: 20px 0 0;
-    color: $ink-muted;
-    font-size: 1.05rem;
+    max-width: 50ch;
+    margin-top: 28px;
+    color: $ink-night-muted;
+    font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+    line-height: 1.7;
   }
 
   &__cta {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    margin-top: 28px;
-
+    gap: 14px;
+    margin-top: 36px;
   }
 
   &__note {
-    color: $ink-muted;
+    color: $ink-night-muted;
     font-size: 0.85rem;
   }
 }
 
-// Células flotando (decorativo, solo transform)
-.cell {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(#fff, 0.9), rgba($brand-sky, 0.25) 45%, rgba($brand-aqua, 0.08) 70%);
-  border: 1px solid rgba(#fff, 0.7);
-  box-shadow: inset 0 0 40px rgba($brand-sky, 0.25);
-  animation: drift 18s ease-in-out infinite alternate;
-
-  &--a {
-    width: 220px;
-    height: 220px;
-    top: -60px;
-    right: 6%;
-  }
-  &--b {
-    width: 90px;
-    height: 90px;
-    top: 52%;
-    left: -24px;
-    animation-duration: 22s;
-    animation-delay: -6s;
-  }
-  &--c {
-    width: 46px;
-    height: 46px;
-    top: 18%;
-    left: 46%;
-    animation-duration: 15s;
-    animation-delay: -3s;
-  }
-}
-@keyframes drift {
-  to {
-    transform: translate3d(-18px, 26px, 0) scale(1.04);
-  }
-}
-
+// Portada del video: foto real de Juan en el laboratorio
 .vsl {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 3.6;
+  max-width: 460px;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
   padding: 0;
-  border: 0;
+  border: 1px solid $night-line;
   border-radius: 28px;
-  background:
-    radial-gradient(90% 70% at 85% 10%, rgba($brand-aqua, 0.35), transparent 60%),
-    radial-gradient(80% 80% at 0% 100%, rgba($brand-steel, 0.55), transparent 60%),
-    $surface-dark;
-  color: $ink-on-dark;
+  overflow: hidden;
+  background: $night-raised;
   cursor: pointer;
   font: inherit;
   text-align: left;
-  overflow: hidden;
-  box-shadow:
-    0 30px 60px -20px rgba($brand-navy, 0.45),
-    0 0 0 1px rgba(#fff, 0.08) inset;
-  transition: transform 0.4s $ease-out, box-shadow 0.4s $ease-out;
+  box-shadow: 0 50px 90px -40px rgba(#000, 0.9);
 
-  @media (min-width: 600px) {
-    aspect-ratio: 16 / 11;
+  @media (max-width: 959px) {
+    max-width: 420px;
   }
 
-  @media (hover: hover) {
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 40px 70px -24px rgba($brand-navy, 0.55),
-        0 0 0 1px rgba(#fff, 0.12) inset;
-    }
-  }
-
-  // Foto de la masterclass a sangre: Juan queda a la derecha, la pared clara a la izquierda lleva el texto
   &__poster {
     position: absolute;
-    top: 0;
-    left: 0;
-    // más ancha que la tarjeta: empuja a Juan a la derecha y libera espacio para la cita
-    width: 125%;
-    max-width: none;
+    inset: 0;
+    width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 25%;
+    object-position: 62% 30%;
+    transition: transform 0.8s $ease-strong;
   }
-  // velo claro a la izquierda para que la cita se lea sobre la foto
-  &--photo::after {
+
+  // velo de noche abajo para que el nombre se lea sobre la bata blanca
+  &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(#fff, 0.82) 0%, rgba(#fff, 0.55) 38%, transparent 62%);
+    background: linear-gradient(180deg, rgba($night, 0.1) 0%, transparent 35%, rgba($night, 0.55) 62%, rgba($night, 0.94) 100%);
   }
 
-  &__quote {
+  &__chip,
+  &__play,
+  &__caption {
     position: absolute;
-    top: 24px;
-    left: 24px;
-    right: 24px;
-    font-family: $font-display;
-    font-weight: 700;
-    font-size: clamp(1.25rem, 4.4vw, 1.75rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+    z-index: 1;
+  }
+
+  &__chip {
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba($night, 0.72);
+    color: $ink-night;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   &__play {
-    position: relative;
+    right: 20px;
+    bottom: 22px;
     display: grid;
     place-items: center;
-    width: 84px;
-    height: 84px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    background: #fff;
-    color: $brand-indigo;
-    font-size: 1.6rem;
-    padding-left: 5px;
-    transition: transform 0.3s $ease-out;
+    background: $ink-night;
+    color: $brand-navy;
+    font-size: 1.3rem;
+    padding-left: 4px;
+    transition: transform 0.3s $ease-strong;
 
-    // Anillo que respira: indica que es un video sin moverse de lugar
     &::before {
       content: '';
       position: absolute;
-      inset: -10px;
+      inset: -9px;
+      border: 1.5px solid rgba($brand-aqua, 0.7);
       border-radius: 50%;
-      border: 2px solid rgba($brand-aqua, 0.7);
-      animation: ring 2.4s $ease-out infinite;
+      animation: ring 2.6s $ease-strong infinite;
     }
   }
 
-  // La cita arriba, el play debajo y el nombre abajo: nada se monta
-  &__play {
-    position: absolute;
-    left: 24px;
-    bottom: 96px;
-    width: 72px;
-    height: 72px;
-    font-size: 1.35rem;
-  }
-
-  &:hover &__play {
-    transform: scale(1.06);
-  }
-  &:active &__play {
-    transform: scale(0.96);
-  }
-
   &__caption {
-    position: absolute;
-    left: 24px;
-    bottom: 20px;
+    right: 110px;
+    bottom: 24px;
+    left: 22px;
     display: flex;
     flex-direction: column;
+    color: $ink-night-muted;
     font-size: 0.85rem;
-    color: $ink-on-dark-muted;
 
     strong {
-      color: $ink-on-dark;
-      font-size: 1rem;
+      color: $ink-night;
+      font-size: 1.05rem;
       font-weight: 600;
     }
   }
 
-  &__caption,
-  &__play,
-  &__quote {
-    z-index: 1;
-  }
-
-  // Con foto: tarjeta celeste, texto índigo a la izquierda y Juan Román a la derecha
-  &--photo {
-    background: linear-gradient(160deg, #eaf3ff 0%, #cfe3fb 55%, #a9d3f7 100%);
-    color: $ink;
-    box-shadow:
-      0 30px 60px -24px rgba($brand-navy, 0.35),
-      0 0 0 1px rgba($primary, 0.08) inset;
-  }
-  &--photo &__quote {
-    right: 46%;
-    color: $brand-navy;
-  }
-  // la cita ocupa varias líneas: el play va abajo a la derecha, sobre el saco de Juan
-  &--photo &__play {
-    left: auto;
-    right: 24px;
-    bottom: 24px;
-    background: $primary;
-    color: #fff;
-
-    &::before {
-      border-color: rgba($primary, 0.45);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .vsl__poster {
+      transform: scale(1.03);
+    }
+    &:hover .vsl__play {
+      transform: scale(1.06);
     }
   }
-  &--photo &__caption {
-    max-width: 50%;
-    color: $ink-muted;
-
-    strong {
-      color: $ink;
-    }
+  &:focus-visible {
+    outline: 2px solid $brand-aqua;
+    outline-offset: 4px;
   }
 }
+
 @keyframes ring {
-  0% {
-    transform: scale(0.9);
-    opacity: 1;
+  from {
+    opacity: 0.9;
+    transform: scale(0.92);
   }
-  100% {
-    transform: scale(1.35);
+  to {
     opacity: 0;
+    transform: scale(1.25);
   }
 }
 
+// Trazo de biomarcador (degradado del logo)
 .trace {
   position: absolute;
-  left: 0;
   right: 0;
-  bottom: 18px;
+  bottom: 24px;
+  left: 0;
   width: 100%;
   height: 90px;
   pointer-events: none;
 
   path {
     fill: none;
-    stroke: url(#phb-grad);
-    stroke-width: 3;
+    stroke: url(#t3-trace);
+    stroke-width: 2;
     stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
     stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw 2.2s 0.5s $ease-out forwards;
-  }
-}
-@keyframes draw {
-  to {
     stroke-dashoffset: 0;
   }
 }
 
-// ── 2 · La oferta ─────────────────────────────────────────────────────────────
-.offer {
-  padding: 88px 0;
-  background: $surface-dark;
-  color: $ink-on-dark;
-
-  &__title {
-    font-size: clamp(1.8rem, 5vw, 2.8rem);
-  }
-
-  &__list {
-    display: grid;
-    gap: 0;
-    margin: 36px 0 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 22px 0;
-      border-bottom: 1px solid rgba($ink-on-dark, 0.12);
-      font-family: $font-display;
-      font-size: clamp(1.25rem, 3.2vw, 1.75rem);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-    }
-  }
-
-  &__num {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: $brand-gradient;
-    color: $brand-navy;
-    font-size: 1.1rem;
-  }
-
-  &__how {
-    margin-top: 32px;
-    color: $ink-on-dark-muted;
-    font-size: 0.95rem;
-  }
-}
-
-// ── 3 · Quién soy ─────────────────────────────────────────────────────────────
+// ── 5 · Quién soy ─────────────────────────────────────────────────────────────
 .about {
-  padding: 88px 0;
-  background: $raised;
-  color: $ink;
+  padding: 120px 0;
+  background: $night;
+
+  @media (min-width: 960px) {
+    padding: 168px 0;
+  }
 
   &__inner {
     display: grid;
-    gap: 40px;
+    gap: 48px;
     align-items: center;
 
-    @media (min-width: 860px) {
+    @media (min-width: 960px) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: 64px;
+      gap: 96px;
     }
+  }
+
+  &__figure {
+    margin: 0;
+
   }
 
   &__photo {
+    display: block;
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     height: auto;
-    margin: 0 auto;
     border-radius: 24px;
-    box-shadow: 0 30px 60px -24px rgba($brand-navy, 0.35);
-  }
-
-  &__stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
-    margin: 28px 0 0;
-
-    // el número se ve arriba, pero en el HTML va después de su etiqueta (dt → dd)
-    > div {
-      display: flex;
-      flex-direction: column-reverse;
-      padding-top: 12px;
-      border-top: 3px solid transparent;
-      border-image: $brand-gradient 1;
-    }
-
-    dd {
-      margin: 0;
-      font-family: $font-display;
-      font-size: clamp(1.8rem, 5vw, 2.4rem);
-      font-weight: 700;
-      line-height: 1;
-      color: $brand-navy;
-    }
-
-    dt {
-      margin-top: 6px;
-      color: $ink-muted;
-      font-size: 0.85rem;
-    }
-  }
-
-  &__eyebrow {
-    @include eyebrow;
-    color: $primary;
+    box-shadow: 0 50px 90px -40px rgba(#000, 0.9);
   }
 
   &__name {
-    margin-top: 8px;
-    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
   }
 
   &__role {
-    margin-top: 4px;
-    color: $ink-muted;
+    margin-top: 10px;
+    color: $brand-sky;
     font-weight: 500;
   }
 
   &__p {
-    margin-top: 20px;
     max-width: 56ch;
-    color: $ink-muted;
+    margin-top: 20px;
+    color: $ink-night-muted;
     font-size: 1.05rem;
-    line-height: 1.7;
+    line-height: 1.75;
+
+    &:first-of-type {
+      margin-top: 32px;
+      color: $ink-night;
+    }
   }
 
+  &__forbes {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+    padding: 16px 20px;
+    border: 1px solid $night-line;
+    border-radius: 16px;
+    background: rgba($night-raised, 0.8);
+    font-weight: 500;
+
+    i {
+      color: $brand-aqua;
+      font-size: 1.25rem;
+    }
+  }
+
+  &__ethics {
+    max-width: 44ch;
+    margin-top: 28px;
+    color: $ink-night;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  // Comilla grande en el color de marca (no barra lateral)
   &__quote {
-    margin: 28px 0 0;
-    padding-left: 18px;
-    border-left: 4px solid transparent;
-    border-image: $brand-gradient 1;
+    position: relative;
+    margin: 48px 0 0;
+    padding-top: 56px;
     font-family: $font-display;
-    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
     font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+
+    &::before {
+      content: '\201C';
+      position: absolute;
+      top: -8px;
+      left: -4px;
+      color: $brand-aqua;
+      font-size: 6rem;
+      line-height: 1;
+    }
   }
 }
 
-// ── 4 · Cierre ────────────────────────────────────────────────────────────────
+// ── 6 · Cierre ────────────────────────────────────────────────────────────────
 .closing {
   position: relative;
-  padding: 104px 0;
+  padding: 144px 0 168px;
   overflow: hidden;
-  background: $surface-dark;
-  color: $ink-on-dark;
+  background: $night;
+  text-align: center;
 
-  &__glow {
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    width: 1100px;
-    height: 600px;
-    translate: -50% -55%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgba($brand-sky, 0.45), rgba($brand-steel, 0.2) 55%, transparent);
-    pointer-events: none;
+  .trace {
+    top: 40px;
+    bottom: auto;
+    opacity: 0.8;
   }
 
   &__inner {
@@ -780,33 +743,27 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
   }
 
   &__title {
-    max-width: 760px;
-    font-size: clamp(2.2rem, 6vw, 3.8rem);
-    letter-spacing: -0.04em;
+    max-width: 14ch;
+    font-size: clamp(2.6rem, 7vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  &__text {
+    max-width: 50ch;
+    margin: 28px 0 40px;
+    color: $ink-night-muted;
+    font-size: 1.1rem;
+    line-height: 1.7;
   }
 
   &__sign {
-    margin: 16px 0 32px;
-    color: $ink-on-dark-muted;
-  }
-}
-
-// ── Botones de esta página ────────────────────────────────────────────────────
-.btn {
-  box-shadow: 0 12px 24px -12px rgba($primary, 0.7);
-}
-
-.btn--light {
-  background: #fff;
-  color: $brand-indigo;
-  box-shadow: 0 16px 40px -14px rgba($brand-aqua, 0.6);
-
-  &:hover:not(:disabled) {
-    background: #eaf6ff;
+    margin-top: 24px;
+    color: $ink-night-muted;
+    font-size: 0.9rem;
   }
 }
 
@@ -821,39 +778,43 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 10px 10px 16px;
-  border: 1px solid $line;
-  border-radius: 16px;
-  background: rgba($raised, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: $shadow-modal;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid $night-line;
+  border-radius: 999px;
+  background: rgba($night-raised, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -20px rgba(#000, 0.8);
 
   &__copy {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    color: $ink-night-muted;
     font-size: 0.8rem;
-    color: $ink-muted;
 
-    strong {
+    strong,
+    span {
       overflow: hidden;
-      color: $ink;
-      font-size: 0.9rem;
-      font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    strong {
+      color: $ink-night;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
   }
 
-  .btn {
+  .btn-night {
     flex: none;
   }
 
   @media (min-width: 900px) {
     right: auto;
     left: 50%;
-    width: 560px;
+    width: 580px;
     transform: translateX(-50%);
   }
 }
@@ -862,7 +823,7 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 .sticky-leave-active {
   transition:
     opacity 0.25s ease,
-    translate 0.25s $ease-out;
+    translate 0.25s $ease-strong;
 }
 .sticky-enter-from,
 .sticky-leave-to {
@@ -870,16 +831,7 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   translate: 0 14px;
 }
 
-// ── Movimiento reducido: todo visible y quieto ────────────────────────────────
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-  .trace path {
-    stroke-dashoffset: 0;
-  }
-  .cell,
   .vsl__play::before {
     animation: none;
   }
